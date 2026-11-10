@@ -49,6 +49,21 @@
     textarea{width:100%; min-height:90px; padding:12px; font-size:16px; font-family:inherit; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:10px; outline:none; margin-bottom:10px}
     textarea:focus{border-color:var(--brand)}
     label{display:block; font-size:13px; font-weight:500; color:var(--muted); margin-bottom:6px}
+    /* Várias contas no mesmo link */
+    .gconta{border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; background:var(--field)}
+    .gconta .gh{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+    .gconta .gh b{font-size:15px}
+    .gconta .gh .vl{font-weight:700; font-variant-numeric:tabular-nums}
+    .gconta .extra{font-size:13px; color:var(--muted); margin-top:6px}
+    .gconta .st{display:inline-block; margin-top:8px; font-size:12px; font-weight:600; padding:3px 8px; border-radius:20px}
+    .st-ok{background:rgba(47,122,79,.12); color:var(--pos)} .st-no{background:rgba(192,57,43,.10); color:var(--neg)} .st-wait{background:#F4EFE7; color:var(--muted)}
+    .gconta .fotobtn{background:none; border:0; padding:6px 0 0; font-family:inherit; font-size:13px; color:var(--brand-ink); text-decoration:underline; cursor:pointer}
+    .gconta img{width:100%; border-radius:10px; border:1px solid var(--line); display:block; margin-top:8px}
+    .gconta.marcavel{cursor:pointer}
+    .gconta.marcada{border-color:var(--neg); background:rgba(192,57,43,.05)}
+    .gconta .chk{display:none; margin-top:8px; font-size:14px; color:var(--neg); font-weight:600}
+    .gconta.marcavel .chk{display:block}
+
     .hidden{display:none}
     .msg{padding:14px 16px; border-radius:12px; font-size:15px; margin-bottom:16px}
     .msg-ok{background:rgba(47,122,79,.10); color:var(--pos); border:1px solid rgba(47,122,79,.25)}
@@ -70,6 +85,25 @@
     <div id="rapidoTexto" style="color:var(--muted); font-size:15px"></div>
     <a id="rapidoFoto" class="hidden" style="display:inline-block; margin-top:16px; font-size:14px; color:var(--brand-ink)">Ver os itens e a foto do recibo</a>
   </div>
+  <div id="grupo" class="hidden">
+    <div class="card">
+      <h2 id="gTitulo">Contas para confirmar</h2>
+      <div class="line"><span class="k">Cliente</span><span class="v" id="gCliente"></span></div>
+    </div>
+    <div id="gLista"></div>
+    <div class="total" style="margin-bottom:16px"><div class="lab">Total</div><div class="num" id="gTotal"></div></div>
+    <div id="gAcoes">
+      <button class="btn btn-ok" id="gBtnOk" onclick="gConfirmar()">✔ Confirmo todas</button>
+      <button class="btn btn-no" id="gBtnNo" onclick="gAbrirContestar()">Alguma não confere</button>
+      <div id="gContestarBox" class="card hidden">
+        <label>Toque nas contas acima que não conferem e conte o que houve:</label>
+        <textarea id="gComent" placeholder="Ex.: na conta do dia 05/11 não consumi o item X…"></textarea>
+        <button class="btn btn-primary" id="gBtnEnviar" onclick="gContestar()">Enviar contestação</button>
+        <button class="btn btn-ghost" onclick="gFecharContestar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="conteudo" class="hidden">
     <div class="card">
       <h2>Resumo da conta</h2>
@@ -110,7 +144,7 @@
   // ============================================================
 
   var Q = new URLSearchParams(location.search);
-  var P = { e: Q.get('e') || '', id: Q.get('id') || '', t: Q.get('t') || '', a: Q.get('a') === 'ok' ? 'ok' : '',
+  var P = { e: Q.get('e') || '', id: Q.get('id') || '', g: Q.get('g') || '', t: Q.get('t') || '', a: Q.get('a') === 'ok' ? 'ok' : '',
             base: location.origin + location.pathname };
   var DADOS = null;
 
@@ -196,7 +230,8 @@
       .responderConfirmacao(P.e, P.id, P.t, tipo, coment);
   }
 
-  if(!P.e || !P.id || !P.t) render({ erro:'Link inválido.' });
+  if(P.g) iniciarGrupo();
+  else if(!P.e || !P.id || !P.t) render({ erro:'Link inválido.' });
   else if(P.a === 'ok') confirmarRapido();
   else {
     msg('Carregando a conta…', 'info');
@@ -229,6 +264,123 @@
         msg(/Link inválido|não encontrada/.test(m) ? 'Este link de confirmação não é válido. Peça um novo link a quem enviou.' : 'Não foi possível confirmar agora. Toque no link de novo em instantes.', 'err');
       })
       .confirmarPeloLink(P.e, P.id, P.t);
+  }
+
+  // ================= Várias contas do mesmo cliente (link de grupo) =================
+  var G = null, marcadas = {}, contestando = false;
+  function chamarG(acao, extra, ok, falha){
+    var u = API + '?modo=api&acao=' + acao + '&e=' + encodeURIComponent(P.e) + '&g=' + encodeURIComponent(P.g) +
+            '&t=' + encodeURIComponent(P.t) + (extra || '');
+    fetch(u, { redirect:'follow', credentials:'omit', cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(d){ if(d && d.erro) falha({ message:d.erro }); else ok(d); })
+      .catch(function(){ falha({ message:'Sem conexão com o servidor. Confira a internet e toque no link de novo.' }); });
+  }
+  function erroG(e){
+    var m = (e && e.message) || '';
+    msg(/Link inválido|não encontrada/.test(m) ? 'Este link de confirmação não é válido. Peça um novo link a quem enviou.' : m || 'Não foi possível carregar.', 'err');
+  }
+  function pendentes(d){ return (d.contas||[]).filter(function(c){ return c.status === 'Aguardando confirmação'; }); }
+
+  function iniciarGrupo(){
+    if(!P.e || !P.t){ erroG({ message:'Link inválido.' }); return; }
+    if(P.a === 'ok'){
+      document.getElementById('rapido').classList.remove('hidden');
+      document.getElementById('rapidoTitulo').textContent = 'Confirmando as contas…';
+      chamarG('confirmar', '', function(d){
+        G = d; document.getElementById('sub').textContent = d.empresa;
+        var conf = d.contas.filter(function(c){ return c.status === 'Confirmado'; });
+        var cont = d.contas.filter(function(c){ return c.status === 'Contestado'; });
+        document.getElementById('rapidoIcone').textContent = cont.length ? '⚠️' : '✅';
+        document.getElementById('rapidoTitulo').textContent = conf.length === 1 ? '1 conta confirmada' : conf.length + ' contas confirmadas';
+        document.getElementById('rapidoTexto').textContent = d.cliente + ' · ' + brl(conf.reduce(function(a,c){ return a + c.valorFinal; }, 0)) + '. Obrigado!' +
+          (cont.length ? ' (' + cont.length + ' contestada' + (cont.length>1?'s':'') + ' antes ficou de fora.)' : '');
+        var a = document.getElementById('rapidoFoto');
+        a.textContent = 'Ver as contas e as fotos';
+        a.href = P.base + '?e=' + encodeURIComponent(P.e) + '&g=' + encodeURIComponent(P.g) + '&t=' + encodeURIComponent(P.t);
+        a.classList.remove('hidden');
+      }, function(e){ document.getElementById('rapido').classList.add('hidden'); erroG(e); });
+      return;
+    }
+    msg('Carregando as contas…', 'info');
+    chamarG('ver', '', function(d){ msg(''); renderGrupo(d); }, erroG);
+  }
+
+  function renderGrupo(d){
+    G = d;
+    document.getElementById('sub').textContent = d.empresa;
+    document.getElementById('gCliente').textContent = d.cliente;
+    document.getElementById('gTitulo').textContent = d.contas.length + ' contas para confirmar';
+    var box = document.getElementById('gLista'); box.innerHTML = '';
+    d.contas.forEach(function(c, i){
+      var el = document.createElement('div'); el.className = 'gconta';
+      var pend = c.status === 'Aguardando confirmação';
+      if(contestando && pend){ el.classList.add('marcavel'); if(marcadas[c.id]) el.classList.add('marcada'); el.onclick = function(ev){ if(ev.target.tagName==='BUTTON' || ev.target.tagName==='IMG') return; marcadas[c.id] = !marcadas[c.id]; renderGrupo(G); }; }
+      var gh = document.createElement('div'); gh.className = 'gh';
+      var t = document.createElement('b'); t.textContent = (i+1) + ') ' + c.data;
+      var v = document.createElement('span'); v.className = 'vl'; v.textContent = brl(c.valorFinal);
+      gh.appendChild(t); gh.appendChild(v); el.appendChild(gh);
+      (c.itens||[]).forEach(function(it){
+        var r = document.createElement('div'); r.className = 'item';
+        var ds = document.createElement('div'); ds.className = 'd'; ds.textContent = it.descricao;
+        var n = document.createElement('div'); n.className = 'n';
+        var l = document.createElement('span'); l.textContent = qtd(it.quantidade) + ' × ' + brl(it.valorUnitario);
+        var b = document.createElement('b'); b.textContent = brl(it.valorTotal);
+        n.appendChild(l); n.appendChild(b); r.appendChild(ds); r.appendChild(n); el.appendChild(r);
+      });
+      var ex = [];
+      if(c.taxaServico) ex.push('Taxa ' + brl(c.taxaServico));
+      if(c.desconto) ex.push('Desconto - ' + brl(c.desconto));
+      if(ex.length){ var e2 = document.createElement('div'); e2.className = 'extra'; e2.textContent = 'Subtotal ' + brl(c.subtotal) + ' · ' + ex.join(' · '); el.appendChild(e2); }
+      var st = document.createElement('span');
+      st.className = 'st ' + (c.status === 'Confirmado' ? 'st-ok' : c.status === 'Contestado' ? 'st-no' : 'st-wait');
+      st.textContent = c.status === 'Confirmado' ? 'Confirmada' : c.status === 'Contestado' ? 'Contestada' + (c.comentario ? ': "' + c.comentario + '"' : '') : 'Aguardando confirmação';
+      el.appendChild(st);
+      if(c.fotoId){
+        var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'fotobtn'; fb.textContent = 'Ver foto da conta';
+        fb.onclick = function(){
+          var img = document.createElement('img'), fid = encodeURIComponent(c.fotoId);
+          img.alt = 'Foto da conta'; img.onerror = function(){ img.onerror = null; img.src = 'https://drive.google.com/thumbnail?id=' + fid + '&sz=w1200'; };
+          img.src = 'https://lh3.googleusercontent.com/d/' + fid + '=w1200';
+          fb.replaceWith(img);
+        };
+        el.appendChild(document.createElement('br')); el.appendChild(fb);
+      }
+      var chk = document.createElement('div'); chk.className = 'chk'; chk.textContent = marcadas[c.id] ? '✖ Marcada como não confere' : 'Toque para marcar que não confere';
+      el.appendChild(chk);
+      box.appendChild(el);
+    });
+    document.getElementById('gTotal').textContent = brl(d.total);
+    var pend = pendentes(d);
+    document.getElementById('gAcoes').classList.toggle('hidden', !pend.length);
+    document.getElementById('gBtnOk').textContent = pend.length === d.contas.length ? '✔ Confirmo todas' : '✔ Confirmo as ' + pend.length + ' pendentes';
+    document.getElementById('grupo').classList.remove('hidden');
+    if(!pend.length){
+      var conf = d.contas.filter(function(c){ return c.status === 'Confirmado'; }).length;
+      msg(conf === d.contas.length ? 'Todas as contas estão confirmadas. Obrigado!' : 'Respostas registradas. Entraremos em contato sobre as contas contestadas.', conf === d.contas.length ? 'ok' : 'info');
+    }
+  }
+
+  function gAbrirContestar(){ contestando = true; marcadas = {}; document.getElementById('gContestarBox').classList.remove('hidden'); document.getElementById('gBtnOk').classList.add('hidden'); document.getElementById('gBtnNo').classList.add('hidden'); renderGrupo(G); window.scrollTo({top:0, behavior:'smooth'}); }
+  function gFecharContestar(){ contestando = false; marcadas = {}; document.getElementById('gContestarBox').classList.add('hidden'); document.getElementById('gBtnOk').classList.remove('hidden'); document.getElementById('gBtnNo').classList.remove('hidden'); renderGrupo(G); }
+
+  function gBloquear(on, btn, txt){ document.querySelectorAll('#gAcoes .btn').forEach(function(b){ b.disabled = on; }); if(btn) btn.innerHTML = on ? '<span class="spin"></span> Enviando…' : txt; }
+  function gConfirmar(){
+    var b = document.getElementById('gBtnOk'), txt = b.innerHTML;
+    gBloquear(true, b, txt);
+    chamarG('confirmar', '', function(d){ gBloquear(false, b, txt); renderGrupo(d); }, function(e){ gBloquear(false, b, txt); erroG(e); });
+  }
+  function gContestar(){
+    var ids = Object.keys(marcadas).filter(function(k){ return marcadas[k]; });
+    var coment = document.getElementById('gComent').value.trim();
+    if(!ids.length){ msg('Toque nas contas que não conferem para marcá-las.', 'err'); return; }
+    if(!coment){ msg('Conte o que não confere.', 'err'); return; }
+    var b = document.getElementById('gBtnEnviar'), txt = b.innerHTML;
+    gBloquear(true, b, txt);
+    chamarG('contestar', '&ids=' + encodeURIComponent(ids.join(',')) + '&c=' + encodeURIComponent(coment), function(d){
+      gBloquear(false, b, txt); gFecharContestar(); renderGrupo(d);
+      if(pendentes(d).length) msg('Contestação registrada. Se as demais estiverem certas, toque em "Confirmo as pendentes".', 'info');
+    }, function(e){ gBloquear(false, b, txt); erroG(e); });
   }
 </script>
 </body>
