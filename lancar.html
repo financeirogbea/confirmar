@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Contas assinadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#F2F1EE; --card:#FFFFFF; --ink:#16181B; --ink-2:#3A3F45; --muted:#5F646B;
+      --line:#E2E0DB; --line-2:#EEECE8; --field:#FBFBFA;
+      --brand:#1D4A3C; --brand-hover:#153729; --brand-soft:#E7EFEB;
+      --pos:#1B6E44; --pos-soft:#E4F1E9; --neg:#B42318; --neg-soft:#FBEAE8;
+      --warn:#8A5A00; --warn-soft:#FFF6E0; --warn-line:#E9CF8A;
+      --shadow:0 1px 2px rgba(22,24,27,.05),0 2px 8px rgba(22,24,27,.04);
+      --r:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+      background:var(--bg); color:var(--ink); line-height:1.45;
+      -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+    }
+    svg{flex:none}
+    .wrap{max-width:600px; margin:0 auto; padding:0 16px 24px}
+
+    /* Cabeçalho */
+    .top{padding:22px 2px 18px}
+    .top h1{margin:0; font-size:24px; line-height:1.15; font-weight:700; letter-spacing:-.02em}
+    .top .lead{margin:6px 0 0; font-size:14px; color:var(--muted)}
+    .steps{list-style:none; margin:20px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+    .steps li{border-top:3px solid var(--line); padding-top:8px; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:8px; min-width:0}
+    .steps li span{width:20px; height:20px; border-radius:50%; display:inline-grid; place-items:center; font-size:11px; font-weight:700;
+                   background:var(--line-2); color:var(--muted); flex:none}
+    .steps li.on{border-color:var(--brand); color:var(--ink); font-weight:600}
+    .steps li.on span{background:var(--brand); color:#fff}
+    .steps li.done{border-color:var(--brand)}
+    .steps li.done span{background:var(--brand-soft); color:var(--brand)}
+
+    /* Cartões */
+    .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:18px; margin-bottom:14px}
+    .card-h{display:flex; gap:12px; align-items:flex-start; margin-bottom:16px}
+    .card-h .ic{width:36px; height:36px; border-radius:10px; background:var(--brand-soft); color:var(--brand); display:grid; place-items:center; flex:none}
+    .card-h h2{margin:0; font-size:16px; font-weight:600; letter-spacing:-.01em}
+    .card-h p{margin:2px 0 0; font-size:13px; color:var(--muted)}
+    .card-h.ok .ic{background:var(--pos-soft); color:var(--pos)}
+
+    /* Campos */
+    .field{margin-bottom:14px}
+    .row{display:flex; gap:8px}
+    .row > *{flex:1 1 0; min-width:0}
+    label,.label{display:block; font-size:13px; font-weight:500; color:var(--ink-2); margin-bottom:6px}
+    label .hint{font-weight:400; color:var(--muted)}
+    input,select{
+      display:block; width:100%; min-height:48px; padding:12px 14px; font-size:16px; font-family:inherit; color:var(--ink);
+      background:var(--field); border:1px solid var(--line); border-radius:10px; outline:none;
+      -webkit-appearance:none; appearance:none; transition:border-color .15s, box-shadow .15s;
+    }
+    input::placeholder{color:#9A9EA4}
+    input:focus,select:focus{border-color:var(--brand); background:#fff; box-shadow:0 0 0 3px rgba(29,74,60,.15)}
+    input:disabled,select:disabled{opacity:.55}
+    input[type=date]{text-align:left}
+    input[type=date]::-webkit-date-and-time-value{text-align:left; margin:0}
+    input[type=date]::-webkit-calendar-picker-indicator{opacity:.55}
+    select{padding-right:40px; background-repeat:no-repeat; background-position:right 14px center; background-size:14px;
+           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F646B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+    .money{position:relative}
+    .money input{padding-left:38px; padding-right:8px; font-weight:600; font-variant-numeric:tabular-nums}
+    .money input::placeholder{font-weight:400}
+    .money::before{content:'R$'; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; font-weight:500; pointer-events:none}
+    .final{margin-bottom:0}
+    .final .money input{min-height:56px; font-size:20px; font-weight:700; background:#fff}
+    .divider{margin:18px 0 16px; border:0; border-top:1px solid var(--line-2)}
+
+    /* Botões */
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; padding:14px 16px; font-size:16px; font-weight:600;
+         font-family:inherit; border-radius:12px; cursor:pointer; border:1px solid transparent; text-decoration:none; transition:background .15s}
+    .btn-add{background:#fff; border-color:var(--line); color:var(--brand); min-height:48px; font-size:15px}
+    .btn-add:active{background:var(--brand-soft)}
+    .btn-primary{background:var(--brand); color:#fff}
+    .btn-primary:active,.btn-primary:hover{background:var(--brand-hover)}
+    .btn-ok{background:var(--ink); color:#fff}
+    .btn-ghost{background:#fff; color:var(--ink-2); border-color:var(--line)}
+    .btn:disabled{opacity:.6; cursor:default}
+    .btn-sm{width:auto; min-height:40px; padding:8px 14px; font-size:14px}
+    .gap{margin-top:10px}
+    .actions{position:sticky; bottom:0; z-index:5; margin:4px -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+             background:var(--bg); border-top:1px solid var(--line)}
+    .foot{text-align:center; color:var(--muted); font-size:12px; margin-top:10px}
+    .foot:empty{display:none}
+
+    /* Captura */
+    .capture{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .capture .btn{flex-direction:column; gap:6px; min-height:96px; border:1px dashed #C9C6BF; background:var(--field); color:var(--ink); font-size:15px; border-radius:14px}
+    .capture .btn svg{color:var(--brand)}
+    .capture .btn:active{border-color:var(--brand); background:var(--brand-soft)}
+    .ou{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; margin:16px 0 12px}
+    .ou::before,.ou::after{content:''; flex:1; border-top:1px solid var(--line-2)}
+
+    /* Foto + estado da leitura */
+    .foto-top{display:flex; gap:12px; align-items:center; margin-bottom:16px; padding:10px; background:var(--field); border:1px solid var(--line); border-radius:12px}
+    .foto-top img{width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:zoom-in; flex:none; background:var(--line-2)}
+    .estado{font-size:14px; flex:1; min-width:0}
+    .estado .t{font-weight:600}
+    .estado .s{color:var(--muted); font-size:13px}
+
+    /* Itens */
+    .itens-h{display:flex; justify-content:space-between; align-items:center; margin:6px 0 8px}
+    .itens-h .label{margin:0}
+    .itemrow{border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:10px; background:var(--field)}
+    .itemrow.warn{border-color:var(--warn-line); background:var(--warn-soft)}
+    .itemrow .top{display:flex; gap:8px; margin-bottom:8px; padding:0}
+    .itemrow .top input{flex:1}
+    .itemrow input{min-height:44px; padding:10px; font-size:15px; background:#fff}
+    .itemrow label{font-size:11px; font-weight:500; color:var(--muted); margin-bottom:3px; text-transform:uppercase; letter-spacing:.04em}
+    .x{flex:none; width:44px; min-height:44px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--muted); cursor:pointer; padding:0}
+    .x:active{color:var(--neg); border-color:var(--neg)}
+
+    /* Totais */
+    .tot{margin-top:14px; padding:12px 14px; background:var(--line-2); border-radius:12px}
+    .tot .line{display:flex; justify-content:space-between; font-size:15px}
+    .tot .line .k{color:var(--ink-2)}
+    .tot .line .v{font-weight:700; font-variant-numeric:tabular-nums}
+    .seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--line-2); border-radius:12px}
+    .seg button{min-height:44px; border:0; border-radius:9px; background:transparent; color:var(--muted); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer}
+    .seg button.on{background:#fff; color:var(--brand); box-shadow:0 1px 2px rgba(22,24,27,.08),0 1px 6px rgba(22,24,27,.06)}
+    .aviso{padding:12px 14px; border-radius:12px; font-size:14px; margin:12px 0}
+    .aviso-warn{background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn-line)}
+    .aviso-info{background:var(--line-2); color:var(--ink); border:1px solid var(--line)}
+    .aviso-ok{background:var(--pos-soft); color:var(--pos); border:1px solid rgba(27,110,68,.25)}
+
+    /* Resumo */
+    pre.resumo{white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:14px; line-height:1.5; background:var(--field); border:1px solid var(--line); border-radius:12px; padding:14px; margin:0 0 12px; max-height:340px; overflow:auto}
+    .recentes .r{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line-2); font-size:14px}
+    .recentes .r:last-child{border-bottom:none}
+    .recentes .r span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2)}
+
+    /* Clientes */
+    .cli{border-bottom:1px solid var(--line-2); padding:10px 0}
+    .cli:last-child{border-bottom:none}
+    .cli-l{display:flex; align-items:center; gap:10px}
+    .cli-l .nm{flex:1; min-width:0}
+    .cli-l .nm b{display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .cli-l .nm small{display:block; color:var(--muted); font-size:13px}
+    .cli-ed{margin-top:10px; padding:12px; background:var(--field); border:1px solid var(--line); border-radius:12px}
+    .cli-ed .field{margin-bottom:10px}
+    .linkbtn{background:none; border:0; padding:6px 0; color:var(--neg); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer}
+    .busca{margin-bottom:6px}
+
+    /* Lote */
+    .lote{margin-top:16px; padding-top:14px; border-top:1px solid var(--line-2)}
+    .lote .label{margin-bottom:8px}
+    .lote-ops{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .lote-ops .btn{flex-direction:column; align-items:flex-start; text-align:left; gap:2px; min-height:76px; padding:12px 14px; background:#fff; border:1px solid var(--line); color:var(--ink); font-size:15px}
+    .lote-ops .btn small{font-weight:400; font-size:12px; color:var(--muted); line-height:1.35}
+    .lote-ops .btn:active{border-color:var(--brand); background:var(--brand-soft)}
+    .lote-bar{display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:12px; border-radius:12px; background:var(--brand-soft); color:var(--brand); font-size:14px}
+    .lote-bar b{font-weight:700}
+    .lote-bar .sp{flex:1; min-width:0}
+    .lote-bar button{background:none; border:0; padding:4px 0; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink-2); text-decoration:underline; cursor:pointer}
+    .lote-fim .r{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line-2); font-size:14px}
+    .lote-fim .r:last-child{border-bottom:none}
+    .lote-fim .r span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .lote-fim .r b{font-variant-numeric:tabular-nums; flex:none}
+    .msgcli{border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; background:var(--field)}
+    .msgcli h3{margin:0; font-size:15px; font-weight:600}
+    .msgcli p{margin:2px 0 10px; font-size:13px; color:var(--muted)}
+    .msgcli .row{margin-top:8px}
+    .msgcli.ok{border-color:rgba(27,110,68,.35)}
+
+    /* Campo de foto: o próprio botão (label) abre a câmera/galeria — não depende
+       de script, o que é o jeito mais confiável no iPhone dentro do Google */
+    /* Campo de foto POR CIMA do botão, invisível: o toque cai direto no campo.
+       É o jeito mais confiável no iPhone (Safari) dentro da moldura do Google. */
+    .foto-btn{position:relative; overflow:hidden; -webkit-tap-highlight-color:transparent}
+    .file-sobre:disabled{opacity:0 !important}
+    .file-sobre{position:absolute; top:0; left:0; width:100%; height:100%; margin:0; padding:0; opacity:0; cursor:pointer; font-size:200px; z-index:2; -webkit-appearance:none}
+
+    .hidden{display:none !important}
+    .msg{padding:14px 16px; border-radius:12px; font-size:14px; margin-bottom:14px}
+    .msg-ok{background:var(--pos-soft); color:var(--pos); border:1px solid rgba(27,110,68,.25)}
+    .msg-err{background:var(--neg-soft); color:var(--neg); border:1px solid rgba(180,35,24,.25)}
+    .spin{width:16px;height:16px;border:2px solid rgba(29,74,60,.25);border-top-color:var(--brand);border-radius:50%;display:inline-block;animation:sp .7s linear infinite; vertical-align:-3px; margin-right:6px}
+    .btn .spin{border-color:rgba(255,255,255,.4); border-top-color:#fff; margin-right:0}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+    #zoom{position:fixed; inset:0; background:rgba(10,12,14,.92); z-index:50; overflow:auto; -webkit-overflow-scrolling:touch}
+    #zoom img{width:100%; display:block}
+    #zoom button{position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:22px; border:none; background:#fff; color:var(--ink); display:grid; place-items:center; cursor:pointer}
+    @media (min-width:640px){ .top{padding-top:36px} .top h1{font-size:30px} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Contas assinadas</h1>
+    <p class="lead">Foto da conta, conferência e envio para o cliente confirmar.</p>
+    <ol class="steps" id="steps">
+      <li class="on" data-s="1"><span>1</span>Foto</li>
+      <li data-s="2"><span>2</span>Conferência</li>
+      <li data-s="3"><span>3</span>Envio</li>
+    </ol>
+  </header>
+
+  <div id="alert" role="status" aria-live="polite"></div>
+
+  <!-- CÓDIGO DE ACESSO (só nesta versão fora do Google) -->
+  <section id="secCodigo" class="card hidden">
+    <div class="card-h">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <div><h2>Código de acesso</h2><p id="codigoMsg">Digite o código da equipe. Ele fica salvo neste celular.</p></div>
+    </div>
+    <div class="field"><input type="password" id="codigoInput" autocomplete="off" placeholder="Código" aria-label="Código de acesso" onkeydown="if(event.key==='Enter') entrarCodigo()"></div>
+    <button type="button" class="btn btn-primary" onclick="entrarCodigo()">Entrar</button>
+  </section>
+
+  <section class="card">
+    <div class="card-h" style="margin-bottom:12px">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg></div>
+      <div><h2><label for="empresaSelect" style="font:inherit; color:inherit; margin:0">Empresa</label></h2></div>
+    </div>
+    <select id="empresaSelect" onchange="trocarEmpresa()"><option value="">Carregando empresas…</option></select>
+    <button type="button" class="btn btn-ghost btn-sm gap" id="btnClientes" onclick="abrirClientes()" style="width:100%">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1"/></svg>
+      Clientes — editar nome e telefone
+    </button>
+  </section>
+
+  <!-- CLIENTES (cadastro) -->
+  <section id="secClientes" class="card hidden">
+    <div class="card-h">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1"/></svg></div>
+      <div><h2>Clientes <span id="cliEmpresa" style="font-weight:400; color:var(--muted)"></span></h2><p>Editar muda só a lista. As contas já lançadas continuam como estão.</p></div>
+    </div>
+    <input type="search" id="cliBusca" class="busca" placeholder="Buscar cliente" aria-label="Buscar cliente" oninput="renderClientes()">
+    <div id="cliLista"></div>
+    <button type="button" class="btn btn-add gap" onclick="editarCliente(null)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Novo cliente
+    </button>
+    <div id="cliNovoBox"></div>
+    <button type="button" class="btn btn-ok gap" onclick="fecharClientes()">Voltar</button>
+  </section>
+
+  <!-- 1. CAPTURA -->
+  <section id="secCaptura" class="card">
+    <div class="card-h">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
+      <div><h2>Nova conta</h2><p>Tire a foto da conta assinada. A leitura dos itens e valores é automática — você só confere.</p></div>
+    </div>
+    <div class="capture">
+      <div class="btn foto-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Tirar foto
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-sobre" aria-label="Escolher foto" onchange="adicionarFotos(this.files, this)"></div>
+      <div class="btn foto-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+        Galeria
+      <input type="file" id="fileInput" accept="image/*" multiple class="file-sobre" aria-label="Escolher foto" onchange="adicionarFotos(this.files, this)"></div>
+    </div>
+    <div class="foot" id="filaInfo"></div>
+
+    <div class="lote">
+      <span class="label">Várias contas de uma vez</span>
+      <div class="lote-ops">
+        <div class="btn foto-btn">Já assinadas pelo sócio<small>Registra e confirma direto, sem enviar link</small><input type="file" id="loteSocioInput" accept="image/*" multiple class="file-sobre" aria-label="Escolher foto" onchange="fotosDoLote(this, 'socio')"></div>
+        <div class="btn foto-btn">Para o cliente confirmar<small>No fim, uma mensagem por cliente com todas as contas dele</small><input type="file" id="loteClienteInput" accept="image/*" multiple class="file-sobre" aria-label="Escolher foto" onchange="fotosDoLote(this, 'cliente')"></div>
+      </div>
+      <div class="foot">Escolha as fotos da galeria. Cada uma continua sendo uma conta separada — você só confere.</div>
+    </div>
+
+    <div class="ou">ou</div>
+    <button type="button" class="btn btn-ghost" onclick="iniciarManual()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      Preencher manualmente
+    </button>
+    <div class="foot">Para comprovantes que não são a conta do sistema: você digita os dados e anexa a foto que tiver.</div>
+  </section>
+
+  <!-- 2. CONFERÊNCIA -->
+  <div id="secConferir" class="hidden">
+    <div class="lote-bar hidden" id="loteBar1"></div>
+    <section class="card">
+      <div class="foto-top" id="topoFoto">
+        <img id="fotoAtual" alt="Foto da conta — toque para ampliar" onclick="abrirZoom()">
+        <div class="estado" id="estadoLeitura"></div>
+      </div>
+      <div id="topoManual" class="card-h hidden">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+        <div><h2>Preenchimento manual</h2><p>Informe o cliente, os itens e os valores. A foto do comprovante vai no final.</p></div>
+      </div>
+      <div id="avisoObs" class="aviso aviso-info hidden"></div>
+
+      <div id="formConta">
+        <div class="field">
+          <label for="cliente">Cliente</label>
+          <select id="cliente" onchange="trocarCliente()"></select>
+          <div class="row gap hidden" id="novoClienteBox">
+            <input type="text" id="novoCliente" placeholder="Nome do cliente" aria-label="Nome do novo cliente">
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="telefone">WhatsApp <span class="hint">(opcional)</span></label>
+            <input type="tel" id="telefone" inputmode="tel" placeholder="(24) 99999-9999">
+          </div>
+          <div class="field">
+            <label for="dataConsumo">Data do consumo</label>
+            <input type="date" id="dataConsumo">
+          </div>
+        </div>
+
+        <hr class="divider">
+        <div class="itens-h">
+          <span class="label">Itens da conta</span>
+        </div>
+        <div id="itens"></div>
+        <button type="button" class="btn btn-add" onclick="addItem({}, true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Adicionar item
+        </button>
+
+        <div class="tot">
+          <div class="line"><span class="k">Subtotal (soma dos itens)</span><span class="v" id="subtotal">R$ 0,00</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="field">
+            <label for="taxa">Taxa serviço</label>
+            <div class="money"><input type="text" id="taxa" inputmode="decimal" placeholder="0,00" oninput="atualizarTotais()"></div>
+          </div>
+          <div class="field">
+            <label for="desconto">Desconto <span class="hint">(R$ ou %)</span></label>
+            <div class="money"><input type="text" id="desconto" inputmode="decimal" placeholder="0,00" oninput="atualizarTotais()" onblur="normalizarDesconto()"></div>
+          </div>
+        </div>
+        <div class="field final">
+          <label for="valorFinal">Valor final <span class="hint">(como está na conta)</span></label>
+          <div class="money"><input type="text" id="valorFinal" inputmode="decimal" placeholder="0,00" oninput="atualizarTotais()"></div>
+        </div>
+        <div id="avisoConta" class="aviso hidden"></div>
+
+        <div class="field" style="margin-top:14px; margin-bottom:0">
+          <span class="label">Esta conta é de…</span>
+          <div class="seg" id="pagamento" role="group" aria-label="Esta conta é de">
+            <button type="button" data-v="Sócio" onclick="setPagamento(this)">Sócio</button>
+            <button type="button" data-v="A pagar" onclick="setPagamento(this)">A pagar</button>
+          </div>
+        </div>
+
+        <div id="blocoFotoManual" class="hidden">
+          <hr class="divider">
+          <span class="label">Foto do comprovante</span>
+          <div id="manualFotoVazia">
+            <div class="row">
+              <div class="btn btn-add foto-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                Tirar foto
+              <input type="file" id="manualCamera" accept="image/*" capture="environment" class="file-sobre" aria-label="Escolher foto" onchange="fotoManual(this)"></div>
+              <div class="btn btn-add foto-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                Galeria
+              <input type="file" id="manualGaleria" accept="image/*" class="file-sobre" aria-label="Escolher foto" onchange="fotoManual(this)"></div>
+            </div>
+            <div class="foot" id="manualFotoInfo">Anexe o comprovante que tiver do pedido (anotação assinada, print, etc.).</div>
+          </div>
+          <div id="manualFotoOk" class="foto-top hidden" style="margin-bottom:0">
+            <img id="manualThumb" alt="Comprovante — toque para ampliar" onclick="abrirZoom()">
+            <div class="estado"><div class="t" style="color:var(--pos)">Comprovante anexado</div><div class="s">Toque na foto para ampliar.</div></div>
+            <button type="button" class="x" aria-label="Remover foto" title="Remover foto" onclick="removerFotoManual()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="btnEnviar" onclick="enviar()">Registrar e gerar resumo</button>
+      <div class="foot" id="filaInfo2"></div>
+    </div>
+    <button type="button" class="btn btn-ghost gap" id="btnDescartar" onclick="descartarAtual()">Descartar esta foto</button>
+  </div>
+
+  <!-- 3. RESUMO PARA COMPARTILHAR -->
+  <div id="secEnviado" class="hidden">
+    <div class="lote-bar hidden" id="loteBar2"></div>
+    <section class="card">
+      <div class="card-h ok">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div><h2>Conta registrada</h2><p>Envie o resumo para o cliente confirmar o consumo pelo link.</p></div>
+      </div>
+      <pre class="resumo" id="resumoTexto"></pre>
+      <button type="button" class="btn btn-primary" onclick="compartilhar(RESUMO_ATUAL)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+        Compartilhar
+      </button>
+      <div class="row gap">
+        <button type="button" class="btn btn-add" onclick="copiar(RESUMO_ATUAL)">Copiar texto</button>
+        <a class="btn btn-add" id="linkWhats" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="foot" id="whatsInfo"></div>
+
+      <hr class="divider">
+      <div id="presencialOk" class="aviso aviso-ok hidden" style="margin:0"></div>
+      <div id="presencialBox">
+        <button type="button" class="btn btn-ghost" id="btnPresencial" onclick="confirmarPresencial()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Já assinada pelo sócio — confirmar agora</button>
+        <div class="foot">Use quando o próprio sócio assinou a conta: confirma na hora, sem precisar enviar o link.</div>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="button" class="btn btn-ok" id="btnProxima" onclick="proxima()">Lançar próxima conta</button>
+    </div>
+  </div>
+
+  <!-- LOTE: aguardando a próxima foto ficar pronta -->
+  <section id="secLoteEspera" class="card hidden">
+    <div class="lote-bar" id="loteBar3" style="margin-bottom:10px"></div>
+    <div class="foot" style="margin-top:0"><span class="spin"></span>Preparando as fotos…</div>
+  </section>
+
+  <!-- FIM DO LOTE -->
+  <section id="secLoteFim" class="card lote-fim hidden">
+    <div class="card-h ok">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div><h2 id="loteFimTitulo">Lote concluído</h2><p id="loteFimSub"></p></div>
+    </div>
+    <div id="loteFimLista"></div>
+    <div class="tot" style="margin-top:12px"><div class="line"><span class="k">Total</span><span class="v" id="loteFimTotal"></span></div></div>
+    <div id="loteFimMsgs"></div>
+    <button type="button" class="btn btn-ok gap" onclick="fecharLoteFim()">Concluir</button>
+  </section>
+
+  <!-- RESUMOS RECENTES (caso a página recarregue ao voltar do WhatsApp) -->
+  <section id="secRecentes" class="card recentes hidden">
+    <div class="card-h" style="margin-bottom:8px">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div><h2>Resumos recentes</h2><p>Para reenviar um resumo gerado neste celular.</p></div>
+    </div>
+    <div id="listaRecentes"></div>
+  </section>
+</div>
+
+<div id="zoom" class="hidden" onclick="fecharZoom()"><button type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="zoomImg" alt=""></div>
+
+<script>
+  // =====================================================================
+  //  VERSÃO FORA DO GOOGLE: conversa com o Apps Script pela internet (POST),
+  //  sem usar a conta Google do celular. Mesmo app da tela do Apps Script.
+  // =====================================================================
+  // Endereço do seu app do Apps Script (termina em /exec). Se um dia você
+  // criar uma NOVA implantação, troque aqui (e no index.html da confirmação).
+  var API = 'https://script.google.com/macros/s/AKfycbwMIeWHJLK3w53HI9ymJKZRQW30J8AXU2Gd9YstnitG1qe0zmkWC6WiyO2Nku_7LfgIAQ/exec';
+
+  var COD_KEY = 'contas_codigo_app', codMem = '', filaApi = [], recarregarAoEntrar = false;
+  function lerCodigo(){ try{ return localStorage.getItem(COD_KEY) || codMem; }catch(e){ return codMem; } }
+  function gravarCodigo(c){ codMem = c; try{ if(c) localStorage.setItem(COD_KEY, c); else localStorage.removeItem(COD_KEY); }catch(e){} }
+  function mostrarCodigo(msg){
+    var s = document.getElementById('secCodigo');
+    if(!s) return;
+    if(msg) document.getElementById('codigoMsg').textContent = msg;
+    s.classList.remove('hidden');
+    window.scrollTo({ top:0, behavior:'smooth' });
+    setTimeout(function(){ var i = document.getElementById('codigoInput'); if(i) i.focus(); }, 100);
+  }
+  function entrarCodigo(){
+    var c = document.getElementById('codigoInput').value.trim();
+    if(!c) return;
+    gravarCodigo(c);
+    document.getElementById('secCodigo').classList.add('hidden');
+    if(recarregarAoEntrar){ location.reload(); return; }
+    var f = filaApi; filaApi = [];
+    f.forEach(function(x){ chamarApi(x[0], x[1], x[2], x[3]); });
+  }
+
+  function chamarApi(acao, args, ok, falha){
+    var codigo = lerCodigo();
+    if(!codigo){ filaApi.push([acao, args, ok, falha]); mostrarCodigo(); return; }
+    fetch(API, {
+      method:'POST', redirect:'follow', credentials:'omit', cache:'no-store',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },   // evita a checagem extra (preflight) do navegador
+      body: JSON.stringify({ acao:acao, codigo:codigo, args:args })
+    })
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){
+        if(d && d.ok){ if(ok) ok(d.r); return; }
+        if(d && d.codigoInvalido){ gravarCodigo(''); recarregarAoEntrar = true; mostrarCodigo('Código incorreto. Digite de novo.'); }
+        if(falha) falha({ message:(d && d.erro) || 'Falha no servidor.' });
+      })
+      .catch(function(){ if(falha) falha({ message:'Sem conexão com o servidor. Confira a internet e tente de novo.' }); });
+  }
+
+  // Mesmo formato de chamada da página do Apps Script (google.script.run...)
+  var FUNCOES_API = ['getEmpresasContas','getNomesContas','getTelefonesContas','getClientesContas','adicionarNomeConta',
+                     'salvarClienteConta','excluirClienteConta','lerContaComIA','salvarContaAssinada',
+                     'confirmarAssinadoPresencial','criarGruposConfirmacao'];
+  var google = { script: { get run(){
+    var ok = null, falha = null, o = {
+      withSuccessHandler: function(c){ ok = c; return o; },
+      withFailureHandler: function(c){ falha = c; return o; }
+    };
+    FUNCOES_API.forEach(function(nome){
+      o[nome] = function(){ chamarApi(nome, Array.prototype.slice.call(arguments), ok, falha); };
+    });
+    return o;
+  } } };
+</script>
+<script>
+  window.onerror = function(msg, src, linha){
+    try{
+      var a=document.getElementById('alert'), d=document.createElement('div');
+      d.className='msg msg-err'; d.textContent='Erro na página: '+msg+(linha?' (linha '+linha+')':'')+'. Mande um print desta mensagem.';
+      a.innerHTML=''; a.appendChild(d);
+    }catch(e){}
+  };
+  var NOVO = '__novo__';
+  var nomes = [];
+  var telefones = {};       // nome (minúsculas) -> celular conhecido
+  var filaCompressao = [], comprimindo = false;
+  var fila = [];            // fotos prontas aguardando conferência {dataUrl, thumb}
+  var atual = null;         // {dataUrl, thumb, leitura:'lendo'|'ok'|'erro'|'empresa', erro, iaCliente}
+  var RESUMO_ATUAL = '';
+  var CONTA_ATUAL = null;   // {empresa, id, token} da conta recém-registrada
+  var pagamento = '';       // 'Sócio' | 'A pagar'
+  var enviando = false;
+  var gerenciando = false;
+  var lote = null;          // {tipo:'socio'|'cliente', total, feitas:[{cliente, valor}], puladas}
+  var loteFim = null;       // lote encerrado, para mostrar o resumo
+  var ICO_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var ICO_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  // Indicador de etapas (1 = foto, 2 = conferência, 3 = envio)
+  function setStep(n){
+    document.querySelectorAll('#steps li').forEach(function(li){
+      var s = +li.getAttribute('data-s');
+      li.className = s===n ? 'on' : (s<n ? 'done' : '');
+    });
+  }
+
+  // ---------- utilidades ----------
+  function $(id){ return document.getElementById(id); }
+  function parseNum(s){
+    if(s==null) return 0;
+    s = String(s).trim().replace(/\s/g,'').replace(/^R\$/,'');
+    if(s.indexOf(',')>=0) s = s.replace(/\./g,'').replace(',','.');
+    var n = parseFloat(s); return isNaN(n)?0:n;
+  }
+  // Valores em R$: aceita "1.234,56", "1234,56", "1234.56" e também "1.200" (ponto de milhar, sem vírgula)
+  function parseDinheiro(s){
+    var t=String(s==null?'':s).trim().replace(/\s/g,'').replace(/^R\$/,'');
+    if(t.indexOf(',')<0 && /^-?\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,'');
+    return parseNum(t);
+  }
+  // Desconto: sempre positivo (aceita "-63,00") e aceita porcentagem ("50%") sobre a soma dos itens
+  function lerDesconto(sub){
+    var t=String($('desconto').value||'').trim();
+    if(/%$/.test(t)) return Math.round(Math.abs(parseNum(t.replace('%','')))*(sub||0))/100;
+    return Math.abs(parseDinheiro(t));
+  }
+  function normalizarDesconto(){
+    var t=String($('desconto').value||'').trim();
+    if(!t) return;
+    var sub=lerItens().reduce(function(a,i){ return a+i.valorTotal; },0);
+    $('desconto').value=fmtN(lerDesconto(sub));
+    atualizarTotais();
+  }
+  function fmtN(n){ return (n||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function fmtQ(n){ return String(Math.round((n||0)*1000)/1000).replace('.',','); }
+  function brl(n){ return 'R$ ' + fmtN(n); }
+  function hojeISO(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  function empresa(){ return $('empresaSelect').value; }
+  function empresaNome(){ var s=$('empresaSelect'); return s.selectedIndex>=0 ? s.options[s.selectedIndex].text : ''; }
+  function opt(v,t){ var o=document.createElement('option'); o.value=v; o.textContent=t; return o; }
+  function alerta(texto, isErro){
+    var a=$('alert'); a.innerHTML='';
+    if(!texto) return;
+    var d=document.createElement('div'); d.className='msg '+(isErro?'msg-err':'msg-ok'); d.textContent=texto; a.appendChild(d);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function semAcento(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); }
+  function lerLocal(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function salvarLocal(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  // ---------- início ----------
+  google.script.run
+    .withSuccessHandler(function(lista){
+      var sel=$('empresaSelect'); sel.innerHTML='';
+      sel.appendChild(opt('','Selecione a empresa'));
+      lista.forEach(function(e){ sel.appendChild(opt(e.chave, e.nome)); });
+      var ultima=lerLocal('contas_empresa');
+      if(ultima && lista.some(function(e){ return e.chave===ultima; })){ sel.value=ultima; trocarEmpresa(); }
+    })
+    .withFailureHandler(function(e){ alerta((e&&e.message)||String(e), true); })
+    .getEmpresasContas();
+  renderRecentes();
+  render();
+
+  function trocarEmpresa(){
+    var chave=empresa();
+    salvarLocal('contas_empresa', chave);
+    if(gerenciando){ gerenciando=false; editando=undefined; }
+    nomes=[]; telefones={};
+    if(!chave){ render(); return; }
+    google.script.run.withSuccessHandler(function(m){ telefones=m||{}; }).getTelefonesContas(chave);
+    google.script.run
+      .withSuccessHandler(function(lista){
+        nomes=lista;
+        montarSelectCliente(atual ? valorCliente() : '');
+        if(atual && atual.leitura==='empresa') iniciarLeitura();
+        adiantarProxima();
+        render();
+      })
+      .withFailureHandler(function(e){ alerta((e&&e.message)||String(e), true); })
+      .getNomesContas(chave);
+  }
+
+  // ---------- fotos ----------
+  function adicionarFotos(files, input){
+    alerta('');
+    var arr=Array.prototype.slice.call(files||[]);
+    if(input) input.value='';
+    arr.forEach(function(f){ filaCompressao.push(f); });
+    processarCompressao();
+    render();
+  }
+  function processarCompressao(){
+    if(comprimindo) return;
+    var f=filaCompressao.shift();
+    if(!f){ render(); return; }
+    comprimindo=true;
+    comprimirFoto(f, function(res){
+      comprimindo=false;
+      if(res.dataUrl) fila.push(res); else alerta('Não foi possível ler uma das fotos. Tente de novo.', true);
+      avancar();
+      setTimeout(processarCompressao, 50);
+    });
+  }
+  // Reduz para 1600px (JPEG) + miniatura, liberando a imagem grande (leve no Android)
+  function comprimirFoto(file, cb){
+    var MAX=1600, THUMB=144;
+    function desenhar(fonte, w0, h0, liberar){
+      try{
+        var esc=Math.min(1, MAX/Math.max(w0,h0));
+        var c=document.createElement('canvas'); c.width=Math.round(w0*esc); c.height=Math.round(h0*esc);
+        c.getContext('2d').drawImage(fonte,0,0,c.width,c.height);
+        var escT=THUMB/Math.min(w0,h0);
+        var t=document.createElement('canvas'); t.width=Math.max(1,Math.round(w0*escT)); t.height=Math.max(1,Math.round(h0*escT));
+        t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+        var thumb=t.toDataURL('image/jpeg',0.7); t.width=t.height=0;
+        liberar();
+        paraDataUrl(c, function(dataUrl){ c.width=c.height=0; cb({dataUrl:dataUrl, thumb:thumb}); });
+      }catch(e){ liberar(); cb({dataUrl:'', thumb:''}); }
+    }
+    function viaImg(){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ desenhar(img, img.naturalWidth, img.naturalHeight, function(){ URL.revokeObjectURL(url); img.src=''; }); };
+      img.onerror=function(){ URL.revokeObjectURL(url); cb({dataUrl:'', thumb:''}); };
+      img.src=url;
+    }
+    if(window.createImageBitmap){
+      createImageBitmap(file,{imageOrientation:'from-image'})
+        .then(function(b){ desenhar(b, b.width, b.height, function(){ if(b.close) b.close(); }); })
+        .catch(viaImg);
+    } else viaImg();
+  }
+  function paraDataUrl(c, cb){
+    if(!c.toBlob) return cb(c.toDataURL('image/jpeg',0.85));
+    c.toBlob(function(blob){
+      if(!blob) return cb(c.toDataURL('image/jpeg',0.85));
+      var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.onerror=function(){ cb(''); }; r.readAsDataURL(blob);
+    }, 'image/jpeg', 0.85);
+  }
+
+  // ---------- lote: várias fotos da mesma empresa e do mesmo tipo ----------
+  function fotosDoLote(input, tipo){
+    alerta('');
+    var arr=Array.prototype.slice.call(input.files||[]);
+    if(!arr.length) return;
+    if(!empresa()){ input.value=''; return alerta('Selecione a empresa primeiro e escolha as fotos de novo.', true); }
+    lote={ tipo:tipo, total:arr.length, feitas:[], puladas:0, empresa:empresaNome(), chave:empresa() };
+    loteFim=null;
+    adicionarFotos(arr, input);
+  }
+  function fotosRestantes(){ return fila.length + filaCompressao.length + (comprimindo?1:0); }
+  function loteSocio(){ return !!(lote && lote.tipo==='socio'); }
+  function textoLoteBar(){
+    if(!lote) return '';
+    var n=lote.feitas.length+lote.puladas+(atual?1:0);
+    var tipo = lote.tipo==='socio' ? 'Já assinadas pelo sócio' : 'Para o cliente confirmar';
+    return '<span class="sp"><b>Conta '+Math.min(Math.max(n,1),lote.total)+' de '+lote.total+'</b> · '+tipo+'</span>'+
+           '<button type="button" onclick="encerrarLote()">Parar lote</button>';
+  }
+  // Para o lote: as fotos que ainda não foram conferidas são descartadas
+  function encerrarLote(){
+    var resto=fotosRestantes() + (atual?1:0);
+    if(resto && !confirm('Parar o lote? '+(resto===1?'1 foto ainda não registrada será descartada.':resto+' fotos ainda não registradas serão descartadas.'))) return;
+    lote.puladas += resto;
+    fila=[]; filaCompressao=[]; atual=null;
+    concluirLote();
+  }
+  function concluirLote(){
+    loteFim=lote; lote=null; RESUMO_ATUAL=''; CONTA_ATUAL=null; atual=null;
+    var l=loteFim, total=l.feitas.reduce(function(a,f){ return a+f.valor; },0);
+    $('loteFimTitulo').textContent = l.feitas.length===1 ? '1 conta registrada' : l.feitas.length+' contas registradas';
+    $('loteFimSub').textContent = l.empresa + ' · ' + (l.tipo==='socio'
+      ? 'todas confirmadas como assinadas presencialmente.'
+      : 'envie as mensagens abaixo (também ficam em "Resumos recentes").') + (l.puladas ? ' '+l.puladas+' descartada(s).' : '');
+    var box=$('loteFimLista'); box.innerHTML='';
+    l.feitas.forEach(function(f){
+      var r=document.createElement('div'); r.className='r';
+      var s=document.createElement('span'); s.textContent=f.cliente+' · '+f.data.split('-').reverse().join('/');
+      var b=document.createElement('b'); b.textContent=brl(f.valor);
+      r.appendChild(s); r.appendChild(b); box.appendChild(r);
+    });
+    $('loteFimTotal').textContent=brl(total);
+    $('loteFimMsgs').innerHTML='';
+    if(l.tipo==='cliente' && l.feitas.length) montarMensagensLote(l);
+    render(); window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // Junta as contas do lote por cliente: 1 mensagem (e 1 link) por cliente
+  function montarMensagensLote(l){
+    var box=$('loteFimMsgs'), ordem=[], porCliente={};
+    l.feitas.forEach(function(f){
+      var k=f.cliente.toLowerCase();
+      if(!porCliente[k]){ porCliente[k]=[]; ordem.push(k); }
+      porCliente[k].push(f);
+    });
+    var grupos=ordem.filter(function(k){ return porCliente[k].length>1; });
+    box.innerHTML='<div class="foot"><span class="spin"></span>Montando as mensagens…</div>';
+    function mostrar(msgs){
+      box.innerHTML='<hr class="divider"><span class="label">Mensagens para enviar</span>';
+      msgs.forEach(function(m){
+        var c=document.createElement('div'); c.className='msgcli';
+        var t=document.createElement('h3'); t.textContent=m.cliente;
+        var s=document.createElement('p'); s.textContent=(m.qtd===1?'1 conta':m.qtd+' contas')+' · '+brl(m.total)+(m.qtd>1?' · um link confirma todas':'');
+        var b1=document.createElement('button'); b1.type='button'; b1.className='btn btn-primary'; b1.textContent='Compartilhar';
+        b1.onclick=function(){ compartilhar(m.texto); c.classList.add('ok'); };
+        var row=document.createElement('div'); row.className='row';
+        var b2=document.createElement('button'); b2.type='button'; b2.className='btn btn-add'; b2.textContent='Copiar texto';
+        b2.onclick=function(){ copiar(m.texto); c.classList.add('ok'); };
+        var b3=document.createElement('a'); b3.className='btn btn-add'; b3.target='_blank'; b3.rel='noopener';
+        b3.href='https://wa.me/'+(m.whatsapp||'')+'?text='+encodeURIComponent(m.texto); b3.textContent=m.whatsapp?'WhatsApp do cliente':'WhatsApp';
+        b3.onclick=function(){ c.classList.add('ok'); };
+        row.appendChild(b2); row.appendChild(b3);
+        c.appendChild(t); c.appendChild(s); c.appendChild(b1); c.appendChild(row); box.appendChild(c);
+        guardarRecente({ cliente:m.cliente+(m.qtd>1?' ('+m.qtd+' contas)':''), empresa:l.empresa, texto:m.texto, em:Date.now() });
+      });
+    }
+    function individuais(k){ var f=porCliente[k][0]; return { cliente:f.cliente, qtd:1, total:f.valor, texto:f.texto, whatsapp:f.whatsapp }; }
+    function porConta(k){ return porCliente[k].map(function(f){ return { cliente:f.cliente, qtd:1, total:f.valor, texto:f.texto, whatsapp:f.whatsapp }; }); }
+    if(!grupos.length){ mostrar(ordem.map(individuais)); return; }
+    google.script.run
+      .withSuccessHandler(function(res){
+        if(!res || res.semGrupo){   // sem a página externa: uma mensagem por conta
+          var msgs=[]; ordem.forEach(function(k){ msgs=msgs.concat(porConta(k)); }); mostrar(msgs); return;
+        }
+        var gi=0;
+        mostrar(ordem.map(function(k){ return porCliente[k].length>1 ? res[gi++] : individuais(k); }));
+      })
+      .withFailureHandler(function(e){
+        alerta('Não foi possível juntar as contas por cliente ('+((e&&e.message)||'erro')+'). Seguem as mensagens de cada conta.', true);
+        var msgs=[]; ordem.forEach(function(k){ msgs=msgs.concat(porConta(k)); }); mostrar(msgs);
+      })
+      .criarGruposConfirmacao(l.chave, grupos.map(function(k){ return { contas: porCliente[k].map(function(f){ return { id:f.id, token:f.token }; }) }; }));
+  }
+  function fecharLoteFim(){ loteFim=null; alerta(''); render(); }
+  // depois de registrar (ou descartar) uma conta do lote: segue para a próxima ou encerra
+  function seguirLote(){
+    if(fotosRestantes()) avancar(); else concluirLote();
+  }
+
+  // ---------- preenchimento manual ----------
+  // Para comprovantes que não são a conta do sistema: sem leitura por IA;
+  // a pessoa digita tudo e anexa a foto que tiver.
+  function iniciarManual(){
+    alerta('');
+    if(!empresa()) return alerta('Selecione a empresa primeiro.', true);
+    atual={ manual:true, leitura:'manual', dataUrl:'', thumb:'', empresa:empresa() };
+    preencherFormulario({});
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function fotoManual(input){
+    var f=input.files && input.files[0];
+    input.value='';
+    if(!f || !atual || !atual.manual) return;
+    var alvo=atual;
+    alvo.preparandoFoto=true; render();
+    comprimirFoto(f, function(res){
+      alvo.preparandoFoto=false;
+      if(res.dataUrl){ alvo.dataUrl=res.dataUrl; alvo.thumb=res.thumb; }
+      else if(alvo===atual) alerta('Não foi possível ler a foto. Tente de novo.', true);
+      if(alvo===atual) render();
+    });
+  }
+  function removerFotoManual(){
+    if(!atual || !atual.manual || enviando) return;
+    atual.dataUrl=''; atual.thumb=''; render();
+  }
+
+  // ---------- fluxo ----------
+  function avancar(){
+    if(!atual && !RESUMO_ATUAL && fila.length){
+      atual=fila.shift();
+      $('fotoAtual').src=atual.thumb;
+      preencherFormulario({});
+      iniciarLeitura();
+    } else {
+      adiantarProxima();
+    }
+    render();
+  }
+
+  // Lê uma foto com a IA. Serve tanto para a conta na tela quanto para
+  // adiantar a próxima da fila enquanto a atual é conferida.
+  var LIMITE_LEITURA_MS = 60000;   // tempo máximo de espera pela leitura da IA
+  function lerFoto(item){
+    item.leitura='lendo'; item.empresa=empresa(); item.dados=null; item.aplicada=false;
+    var emp=item.empresa;
+    var tentativa=(item.tentativa||0)+1; item.tentativa=tentativa;   // respostas de tentativas antigas são ignoradas
+    function valida(){ return item.empresa===emp && item.tentativa===tentativa && item.leitura==='lendo'; }
+    // Passou de 60 s: libera a conta para preencher à mão e a fila segue para a próxima foto
+    item.timer=setTimeout(function(){
+      if(!valida()) return;
+      item.leitura='erro'; item.tempoEsgotado=true;
+      item.erro='A leitura passou de '+(LIMITE_LEITURA_MS/1000)+' segundos.';
+      if(item===atual) render();
+      adiantarProxima();
+    }, LIMITE_LEITURA_MS);
+    google.script.run
+      .withSuccessHandler(function(d){
+        if(!valida()) return;
+        clearTimeout(item.timer);
+        item.leitura='ok'; item.dados=d;
+        if(item===atual) aplicarLeitura(); else render();
+        adiantarProxima();
+      })
+      .withFailureHandler(function(e){
+        if(!valida()) return;
+        clearTimeout(item.timer);
+        item.leitura='erro'; item.erro=(e&&e.message)||'Falha na leitura automática.';
+        if(item===atual) render();
+        adiantarProxima();
+      })
+      .lerContaComIA(emp, item.dataUrl);
+  }
+  // Botão "Tentar ler de novo" (na conta cuja leitura falhou ou passou do tempo)
+  function lerDeNovo(){
+    if(!atual || atual.manual || atual.leitura==='lendo') return;
+    if(!empresa()) return alerta('Selecione a empresa primeiro.', true);
+    alerta(''); lerFoto(atual); render();
+  }
+
+  function iniciarLeitura(){
+    if(!atual) return;
+    if(!empresa()){ atual.leitura='empresa'; render(); return; }
+    if(atual.empresa===empresa() && atual.leitura==='ok'){ aplicarLeitura(); return; }   // já foi lida em segundo plano
+    if(atual.empresa===empresa() && (atual.leitura==='lendo' || atual.leitura==='erro')){ render(); return; }
+    lerFoto(atual);
+    render();
+  }
+
+  function aplicarLeitura(){
+    if(!atual || atual.aplicada) return;
+    atual.aplicada=true;
+    atual.iaCliente=atual.dados.cliente||'';
+    preencherFormulario(atual.dados);
+    render();
+  }
+
+  // Adianta UMA foto da fila (uma de cada vez, para não estourar o limite gratuito do Gemini)
+  function adiantarProxima(){
+    if(!empresa()) return;
+    if(atual && (atual.leitura==='lendo' || atual.leitura==='empresa')) return;
+    if(fila.some(function(f){ return f.leitura==='lendo'; })) return;
+    var prox=fila.filter(function(f){ return !f.leitura || f.empresa!==empresa(); })[0];
+    if(prox) lerFoto(prox);
+  }
+
+  function preencherFormulario(d){
+    if(!d || !d.cliente) setPagamento(null);   // conta nova: precisa escolher de novo
+    if(lote) setPagamento(document.querySelector('#pagamento button[data-v="'+(lote.tipo==='socio'?'Sócio':'A pagar')+'"]'));
+    montarSelectCliente(d.cliente||'');
+    $('telefone').value = fmtTel(d.telefone || telefoneDe(valorCliente()));
+    $('dataConsumo').value = d.data || hojeISO();
+    $('itens').innerHTML='';
+    (d.itens && d.itens.length ? d.itens : [{}]).forEach(function(i){ addItem(i); });
+    $('taxa').value = d.taxaServico ? fmtN(d.taxaServico) : '';
+    $('desconto').value = d.desconto ? fmtN(d.desconto) : '';
+    if(atual) atual.subImpresso = d.subtotal || 0;
+    $('valorFinal').value = d.valorFinal ? fmtN(d.valorFinal) : '';
+    var obs=$('avisoObs');
+    if(d.observacoes){ obs.textContent='Atenção na conferência: '+d.observacoes; obs.classList.remove('hidden'); }
+    else obs.classList.add('hidden');
+    atualizarTotais();
+  }
+
+  function montarSelectCliente(valor){
+    var sel=$('cliente'); sel.innerHTML='';
+    sel.appendChild(opt('', empresa() ? 'Selecione o cliente' : 'Selecione a empresa primeiro'));
+    nomes.forEach(function(n){ sel.appendChild(opt(n,n)); });
+    if(empresa()) sel.appendChild(opt(NOVO,'+ Novo cliente…'));
+    $('novoClienteBox').classList.add('hidden');
+    if(!valor){ sel.value=''; return; }
+    var achado=nomes.filter(function(n){ return semAcento(n)===semAcento(valor); })[0];
+    if(achado){ sel.value=achado; return; }
+    // não está na lista: já deixa pronto como cliente novo com o nome lido
+    sel.value=NOVO; $('novoCliente').value=valor; $('novoClienteBox').classList.remove('hidden');
+  }
+  function trocarCliente(){
+    var novo=$('cliente').value===NOVO;
+    $('novoClienteBox').classList.toggle('hidden', !novo);
+    if(novo){ $('novoCliente').value = $('novoCliente').value || (atual && atual.iaCliente) || ''; $('novoCliente').focus(); }
+    else if(!$('telefone').value && telefoneDe($('cliente').value)) $('telefone').value = fmtTel(telefoneDe($('cliente').value));
+  }
+  function telefoneDe(nome){ return nome ? (telefones[String(nome).toLowerCase()] || '') : ''; }
+  function fmtTel(t){
+    var d=String(t||'').replace(/\D/g,'');
+    if(d.length===11) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+    if(d.length===10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+    return t||'';
+  }
+  function setPagamento(btn){
+    pagamento = btn ? btn.getAttribute('data-v') : '';
+    document.querySelectorAll('#pagamento button').forEach(function(b){ b.classList.toggle('on', b===btn); });
+  }
+  function valorCliente(){
+    var v=$('cliente').value;
+    return v===NOVO ? $('novoCliente').value.replace(/\s+/g,' ').trim() : v;
+  }
+
+  // ---------- itens ----------
+  function addItem(i, focar){
+    i=i||{};
+    var el=document.createElement('div'); el.className='itemrow';
+    el.innerHTML=
+      '<div class="top"><input type="text" data-f="descricao" placeholder="Descrição do item" aria-label="Descrição do item"><button type="button" class="x" title="Remover item" aria-label="Remover item">'+ICO_X+'</button></div>'+
+      '<div class="row">'+
+        '<div><label>Qtd</label><input type="text" inputmode="decimal" data-f="quantidade" placeholder="1"></div>'+
+        '<div><label>Unitário (R$)</label><input type="text" inputmode="decimal" data-f="valorUnitario" placeholder="0,00"></div>'+
+        '<div><label>Total (R$)</label><input type="text" inputmode="decimal" data-f="valorTotal" placeholder="0,00"></div>'+
+      '</div>';
+    var q=el.querySelector('[data-f=quantidade]'), u=el.querySelector('[data-f=valorUnitario]'), t=el.querySelector('[data-f=valorTotal]');
+    el.querySelector('[data-f=descricao]').value=i.descricao||'';
+    q.value = i.quantidade ? fmtQ(i.quantidade) : (i.descricao ? '1' : '');
+    u.value = i.valorUnitario ? fmtN(i.valorUnitario) : '';
+    t.value = i.valorTotal ? fmtN(i.valorTotal) : '';
+    function recalc(){
+      var qq=parseNum(q.value)||0, uu=parseDinheiro(u.value)||0;
+      if(qq && uu) t.value=fmtN(Math.round(qq*uu*100)/100);
+      atualizarTotais();
+    }
+    q.oninput=recalc; u.oninput=recalc; t.oninput=atualizarTotais;
+    el.querySelector('[data-f=descricao]').oninput=atualizarTotais;
+    el.querySelector('.x').onclick=function(){ el.remove(); if(!$('itens').children.length) addItem({}); atualizarTotais(); };
+    $('itens').appendChild(el);
+    if(focar) el.querySelector('[data-f=descricao]').focus();
+  }
+  function lerItens(){
+    return Array.prototype.map.call(document.querySelectorAll('#itens .itemrow'), function(el){
+      function g(f){ return el.querySelector('[data-f='+f+']').value; }
+      return { el:el, descricao:g('descricao').trim(), quantidade:parseNum(g('quantidade'))||0,
+               valorUnitario:parseDinheiro(g('valorUnitario')), valorTotal:parseDinheiro(g('valorTotal')) };
+    }).filter(function(i){ return i.descricao || i.valorTotal; });
+  }
+
+  function atualizarTotais(){
+    var itens=lerItens();
+    var sub=Math.round(itens.reduce(function(a,i){ return a+i.valorTotal; },0)*100)/100;
+    $('subtotal').textContent=brl(sub);
+    document.querySelectorAll('#itens .itemrow').forEach(function(el){ el.classList.remove('warn'); });
+    var linhasErradas=0;
+    itens.forEach(function(i){
+      if(i.quantidade && i.valorUnitario && Math.abs(i.quantidade*i.valorUnitario - i.valorTotal) > 0.011){ i.el.classList.add('warn'); linhasErradas++; }
+    });
+    var taxa=Math.abs(parseDinheiro($('taxa').value)), desc=lerDesconto(sub), fin=parseDinheiro($('valorFinal').value);
+    var esperado=Math.round((sub+taxa-desc)*100)/100;
+    var av=$('avisoConta');
+    if(!itens.length){ av.classList.add('hidden'); return; }
+    // Valor zerado é permitido (ex.: cortesia) — só avisa
+    var zerados=itens.filter(function(i){ return !i.valorTotal; }).length;
+    if(zerados || !fin){
+      var partes=[];
+      if(zerados) partes.push(zerados===1 ? '1 item está com valor zerado' : zerados+' itens estão com valor zerado');
+      if(!fin) partes.push('o valor final está zerado');
+      av.className='aviso aviso-warn';
+      av.textContent='Atenção: '+partes.join(' e ')+'. Se estiver certo (ex.: cortesia), pode registrar normalmente.'+
+        (Math.abs(esperado-fin) > 0.009 ? ' Os valores também não fecham: itens '+brl(sub)+(taxa?' + taxa '+brl(taxa):'')+' − desconto '+brl(desc)+' = '+brl(esperado)+'.' : '');
+      return;
+    }
+    var subImp = atual && atual.subImpresso;
+    if(Math.abs(esperado-fin) > 0.009){
+      av.className='aviso aviso-warn';
+      av.textContent='Os valores não fecham: itens '+brl(sub)+(taxa?' + taxa '+brl(taxa):'')+' − desconto '+brl(desc)+' = '+brl(esperado)+', mas o valor final está '+brl(fin)+'.'+
+        (subImp && Math.abs(subImp-sub) > 0.009
+          ? ' O subtotal impresso na conta é '+brl(subImp)+': se a conta foi dividida, remova os itens que não são deste cliente.'
+          : ' Confira com a foto.');
+    } else if(linhasErradas){
+      av.className='aviso aviso-warn';
+      av.textContent='Confira os itens destacados: quantidade × unitário não bate com o total da linha.';
+    } else {
+      av.className='aviso aviso-ok';
+      av.textContent='Valores conferem';
+    }
+  }
+
+  // ---------- envio ----------
+  function enviar(){
+    alerta('');
+    if(enviando || !atual) return;
+    if(!empresa()) return alerta('Selecione a empresa.', true);
+    if(atual.leitura==='lendo') return alerta('Aguarde a leitura da conta terminar.', true);
+    if(atual.preparandoFoto) return alerta('Aguarde a foto terminar de ser preparada.', true);
+    var cliente=valorCliente();
+    if(!cliente) return alerta('Informe o cliente.', true);
+    if(!$('dataConsumo').value) return alerta('Informe a data do consumo.', true);
+    var itens=lerItens();
+    if(!itens.length) return alerta('Informe ao menos um item.', true);
+    if(itens.some(function(i){ return !i.descricao; })) return alerta('Preencha a descrição de todos os itens.', true);
+    var fin=parseDinheiro($('valorFinal').value);
+    if(!pagamento) return alerta('Marque se a conta é de Sócio ou A pagar.', true);
+    if(atual.manual && !atual.dataUrl && !confirm('Registrar sem foto do comprovante?')) return;
+
+    var tel=$('telefone').value.replace(/\D/g,'');
+    if(tel && (tel.length<10 || tel.length>13)) return alerta('Confira o celular do cliente (DDD + número) ou deixe em branco.', true);
+    var dados={ cliente:cliente, telefone:tel, data:$('dataConsumo').value, taxaServico:Math.abs(parseDinheiro($('taxa').value)), desconto:lerDesconto(itens.reduce(function(a,i){ return a+i.valorTotal; },0)), valorFinal:fin, pagamento:pagamento, assinadoPresencial:loteSocio(),
+                itens:itens.map(function(i){ return { descricao:i.descricao, quantidade:i.quantidade||1, valorUnitario:i.valorUnitario || (i.valorTotal/(i.quantidade||1)), valorTotal:i.valorTotal }; }) };
+    enviando=true; botaoEnviar(true);
+    var chave=empresa(), foto=atual.dataUrl, ehNovo=$('cliente').value===NOVO;
+
+    function falha(e){ enviando=false; botaoEnviar(false); alerta((e&&e.message)||'Falha ao registrar. Tente de novo.', true); }
+    function salvar(){
+      google.script.run
+        .withSuccessHandler(function(r){
+          enviando=false; botaoEnviar(false);
+          if(tel) telefones[cliente.toLowerCase()] = tel;
+          if(lote) lote.feitas.push({ cliente:cliente, valor:fin, data:dados.data, id:r.id, token:r.token, texto:r.texto, whatsapp:r.whatsapp });
+          if(lote && lote.tipo==='cliente'){
+            atual=null;
+            alerta(cliente+' — '+brl(fin)+': registrada.', false);
+            seguirLote();
+            return;
+          }
+          if(r.presencial){
+            // lote "já assinadas": não precisa de resumo nem de link
+            atual=null;
+            alerta(cliente+' — '+brl(fin)+': registrada e confirmada.', false);
+            seguirLote();
+            return;
+          }
+          RESUMO_ATUAL=r.texto;
+          CONTA_ATUAL={ empresa:chave, id:r.id, token:r.token };
+          $('presencialOk').classList.add('hidden'); $('presencialBox').classList.remove('hidden');
+          $('btnPresencial').disabled=false; $('btnPresencial').innerHTML=ICO_PEN+'Já assinada pelo sócio — confirmar agora';
+          guardarRecente({ cliente:cliente, empresa:empresaNome(), texto:r.texto, em:Date.now() });
+          atual=null;
+          $('resumoTexto').textContent=r.texto;
+          $('linkWhats').href='https://wa.me/'+(r.whatsapp||'')+'?text='+encodeURIComponent(r.texto);
+          $('linkWhats').textContent = r.whatsapp ? 'WhatsApp do cliente' : 'WhatsApp';
+          $('whatsInfo').textContent = r.whatsapp ? 'O botão WhatsApp abre direto a conversa com '+fmtTel(tel)+'.' : '';
+          if(tel) telefones[cliente.toLowerCase()] = tel;
+          render();
+          window.scrollTo({top:0, behavior:'smooth'});
+        })
+        .withFailureHandler(falha)
+        .salvarContaAssinada(chave, dados, foto);
+    }
+    if(ehNovo){
+      google.script.run.withSuccessHandler(function(lista){ nomes=lista; salvar(); }).withFailureHandler(falha).adicionarNomeConta(chave, cliente);
+    } else salvar();
+  }
+  function textoBotaoEnviar(){
+    if(loteSocio()) return 'Registrar como assinada' + (fotosRestantes() ? ' e ir para a próxima' : '');
+    if(lote) return fotosRestantes() ? 'Registrar e ir para a próxima' : 'Registrar e gerar as mensagens';
+    return 'Registrar e gerar resumo';
+  }
+  function botaoEnviar(on){
+    var b=$('btnEnviar'); b.disabled=on;
+    b.innerHTML = on ? '<span class="spin"></span> Registrando…' : textoBotaoEnviar();
+  }
+
+  function descartarAtual(){
+    if(enviando || !atual) return;
+    if(!confirm(atual.manual ? 'Cancelar este preenchimento sem registrar?' : 'Descartar esta foto sem registrar?')) return;
+    atual=null; alerta('');
+    if(lote){ lote.puladas++; seguirLote(); } else avancar();
+  }
+  // O próprio sócio assinou a conta: confirma direto, sem enviar o link.
+  function confirmarPresencial(){
+    if(!CONTA_ATUAL) return;
+    if(!confirm('Confirmar que esta conta foi assinada presencialmente pelo sócio?')) return;
+    var b=$('btnPresencial'), c=CONTA_ATUAL;
+    b.disabled=true; b.innerHTML='<span class="spin"></span> Confirmando…';
+    google.script.run
+      .withSuccessHandler(function(r){
+        if(CONTA_ATUAL!==c) return;
+        $('presencialBox').classList.add('hidden');
+        var ok=$('presencialOk');
+        ok.textContent = r.forma==='Assinado presencialmente'
+          ? 'Confirmada como assinada presencialmente. Não precisa enviar o link.'
+          : 'Esta conta já estava confirmada ('+(r.forma||'pelo link')+').';
+        ok.classList.remove('hidden');
+      })
+      .withFailureHandler(function(e){
+        b.disabled=false; b.innerHTML=ICO_PEN+'Já assinada pelo sócio — confirmar agora';
+        alerta((e&&e.message)||'Não foi possível confirmar. Tente de novo.', true);
+      })
+      .confirmarAssinadoPresencial(c.empresa, c.id, c.token);
+  }
+
+  function proxima(){
+    CONTA_ATUAL=null;
+    RESUMO_ATUAL=''; alerta('');
+    if(lote && !fotosRestantes()){ concluirLote(); return; }
+    avancar();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ---------- compartilhar ----------
+  function compartilhar(texto){
+    if(!texto) return;
+    if(navigator.share){
+      navigator.share({ text:texto }).catch(function(e){
+        if(e && e.name==='AbortError') return;       // a pessoa fechou o menu
+        copiar(texto, 'O compartilhamento não abriu aqui, então o texto foi copiado. Cole no WhatsApp.');
+      });
+    } else {
+      copiar(texto, 'Este navegador não tem o botão de compartilhar; o texto foi copiado. Cole no WhatsApp.');
+    }
+  }
+  function copiar(texto, mensagem){
+    function ok(){ alerta(mensagem || 'Texto copiado. Agora é só colar no WhatsApp.', false); }
+    function viaTextarea(){
+      var ta=document.createElement('textarea'); ta.value=texto; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, texto.length);
+      var r=false; try{ r=document.execCommand('copy'); }catch(e){}
+      ta.remove();
+      if(r) ok(); else alerta('Não consegui copiar automaticamente. Toque e segure no texto do resumo para copiar.', true);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, viaTextarea);
+    else viaTextarea();
+  }
+
+  // ---------- resumos recentes (sobrevivem a um recarregamento) ----------
+  function lerRecentes(){ try{ return JSON.parse(lerLocal('contas_recentes')||'[]'); }catch(e){ return []; } }
+  function guardarRecente(r){
+    var l=lerRecentes(); l.unshift(r);
+    var limite=Date.now()-3*24*3600*1000;
+    salvarLocal('contas_recentes', JSON.stringify(l.filter(function(x){ return x.em>limite; }).slice(0,10)));
+    renderRecentes();
+  }
+  function renderRecentes(){
+    var l=lerRecentes(), box=$('listaRecentes'); box.innerHTML='';
+    $('secRecentes').classList.toggle('hidden', !l.length);
+    l.forEach(function(r){
+      var d=new Date(r.em);
+      var row=document.createElement('div'); row.className='r';
+      var s=document.createElement('span');
+      s.textContent=r.cliente+' · '+r.empresa+' · '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+      var b=document.createElement('button'); b.type='button'; b.className='btn btn-add btn-sm'; b.textContent='Compartilhar';
+      b.onclick=function(){ compartilhar(r.texto); };
+      row.appendChild(s); row.appendChild(b); box.appendChild(row);
+    });
+  }
+
+  // ---------- clientes (editar nome / telefone, excluir) ----------
+  var clientes=[], editando=undefined;   // editando: nome em edição, null = novo
+  function abrirClientes(){
+    alerta('');
+    if(!empresa()) return alerta('Selecione a empresa primeiro.', true);
+    gerenciando=true; editando=undefined; $('cliBusca').value='';
+    $('cliEmpresa').textContent='· '+empresaNome();
+    $('cliLista').innerHTML='<div class="foot"><span class="spin"></span>Carregando…</div>';
+    render(); window.scrollTo({top:0, behavior:'smooth'});
+    google.script.run
+      .withSuccessHandler(function(l){ clientes=l||[]; renderClientes(); })
+      .withFailureHandler(function(e){ alerta((e&&e.message)||String(e), true); })
+      .getClientesContas(empresa());
+  }
+  function fecharClientes(){ gerenciando=false; editando=undefined; alerta(''); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+  function renderClientes(){
+    var box=$('cliLista'), busca=semAcento($('cliBusca').value);
+    box.innerHTML=''; $('cliNovoBox').innerHTML='';
+    var lista=clientes.filter(function(c){ return !busca || semAcento(c.nome).indexOf(busca)>=0 || String(c.telefone).indexOf(busca.replace(/\D/g,''))>=0 && busca.replace(/\D/g,''); });
+    if(!clientes.length) box.innerHTML='<div class="foot">Nenhum cliente cadastrado nesta empresa ainda.</div>';
+    else if(!lista.length) box.innerHTML='<div class="foot">Nenhum cliente encontrado.</div>';
+    lista.forEach(function(c){
+      var row=document.createElement('div'); row.className='cli';
+      var l=document.createElement('div'); l.className='cli-l';
+      var nm=document.createElement('div'); nm.className='nm';
+      var b=document.createElement('b'); b.textContent=c.nome;
+      var s=document.createElement('small'); s.textContent=c.telefone ? fmtTel(c.telefone) : 'sem telefone';
+      nm.appendChild(b); nm.appendChild(s);
+      var ed=document.createElement('button'); ed.type='button'; ed.className='x'; ed.title='Editar'; ed.setAttribute('aria-label','Editar '+c.nome);
+      ed.innerHTML=ICO_PEN; ed.onclick=function(){ editarCliente(c.nome); };
+      l.appendChild(nm); l.appendChild(ed); row.appendChild(l);
+      if(editando===c.nome) row.appendChild(formCliente(c));
+      box.appendChild(row);
+    });
+    if(editando===null) $('cliNovoBox').appendChild(formCliente(null));
+  }
+  function editarCliente(nome){ editando = (editando===nome ? undefined : nome); renderClientes(); var f=document.querySelector('.cli-ed input'); if(f) f.focus(); }
+
+  function formCliente(c){
+    var f=document.createElement('div'); f.className='cli-ed';
+    f.innerHTML=
+      '<div class="field"><label>Nome</label><input type="text" data-c="nome" autocomplete="off"></div>'+
+      '<div class="field"><label>WhatsApp <span class="hint">(opcional)</span></label><input type="tel" inputmode="tel" data-c="tel" placeholder="(24) 99999-9999"></div>'+
+      '<div class="row"><button type="button" class="btn btn-ghost btn-sm" data-c="cancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primary btn-sm" data-c="salvar">Salvar</button></div>'+
+      (c ? '<div style="text-align:center; margin-top:6px"><button type="button" class="linkbtn" data-c="excluir">Excluir cliente</button></div>' : '');
+    var inNome=f.querySelector('[data-c=nome]'), inTel=f.querySelector('[data-c=tel]');
+    inNome.value = c ? c.nome : ''; inTel.value = c && c.telefone ? fmtTel(c.telefone) : '';
+    f.querySelector('[data-c=cancelar]').onclick=function(){ editando=undefined; renderClientes(); };
+    var bs=f.querySelector('[data-c=salvar]');
+    bs.onclick=function(){
+      var novo=inNome.value.replace(/\s+/g,' ').trim(), tel=inTel.value.replace(/\D/g,'');
+      if(!novo) return alerta('Digite o nome do cliente.', true);
+      if(tel && (tel.length<10 || tel.length>13)) return alerta('Confira o telefone (DDD + número) ou deixe em branco.', true);
+      bs.disabled=true; bs.innerHTML='<span class="spin"></span>';
+      google.script.run
+        .withSuccessHandler(function(l){ aplicarClientes(l, c ? c.nome : null, novo); alerta(c ? 'Cliente atualizado.' : 'Cliente cadastrado.', false); })
+        .withFailureHandler(function(e){ bs.disabled=false; bs.textContent='Salvar'; alerta((e&&e.message)||String(e), true); })
+        .salvarClienteConta(empresa(), c ? c.nome : '', novo, tel);
+    };
+    var bx=f.querySelector('[data-c=excluir]');
+    if(bx) bx.onclick=function(){
+      if(!confirm('Excluir "'+c.nome+'" da lista de clientes? As contas já lançadas não mudam.')) return;
+      bx.disabled=true;
+      google.script.run
+        .withSuccessHandler(function(l){ aplicarClientes(l, c.nome, ''); alerta('Cliente excluído da lista.', false); })
+        .withFailureHandler(function(e){ bx.disabled=false; alerta((e&&e.message)||String(e), true); })
+        .excluirClienteConta(empresa(), c.nome);
+    };
+    return f;
+  }
+
+  // Atualiza a lista desta tela e a do formulário de lançamento (sem perder a conta em andamento)
+  function aplicarClientes(lista, nomeAntigo, nomeNovo){
+    clientes=lista||[]; editando=undefined;
+    nomes=clientes.map(function(c){ return c.nome; });
+    telefones={}; clientes.forEach(function(c){ if(c.telefone) telefones[c.nome.toLowerCase()]=c.telefone; });
+    if(atual){
+      var sel=valorCliente();
+      if(nomeAntigo && sel===nomeAntigo) sel=nomeNovo;   // o cliente selecionado foi renomeado/excluído
+      montarSelectCliente(sel);
+    }
+    renderClientes();
+  }
+
+  // ---------- zoom da foto ----------
+  function abrirZoom(){ if(!atual || !atual.dataUrl) return; $('zoomImg').src=atual.dataUrl; $('zoom').classList.remove('hidden'); }
+  function fecharZoom(){ $('zoom').classList.add('hidden'); $('zoomImg').removeAttribute('src'); }
+
+  // ---------- tela ----------
+  function render(){
+    var conferindo=!!atual, enviado=!!RESUMO_ATUAL;
+    $('secClientes').classList.toggle('hidden', !gerenciando);
+    var fimLote=!!loteFim && !conferindo && !enviado;
+    $('secCaptura').classList.toggle('hidden', gerenciando || conferindo || enviado || fimLote || !!lote);
+    $('secLoteFim').classList.toggle('hidden', gerenciando || !fimLote);
+    $('secLoteEspera').classList.toggle('hidden', gerenciando || !lote || conferindo || enviado);
+    ['loteBar1','loteBar2','loteBar3'].forEach(function(id){ $(id).classList.toggle('hidden', !lote); $(id).innerHTML=textoLoteBar(); });
+    if(enviado) $('presencialBox').parentNode.querySelector('hr.divider').classList.toggle('hidden', !!lote);
+    if(enviado && lote) $('presencialBox').classList.add('hidden');
+    $('secConferir').classList.toggle('hidden', gerenciando || !conferindo);
+    $('secEnviado').classList.toggle('hidden', gerenciando || !enviado);
+    $('secRecentes').classList.toggle('hidden', gerenciando || !lerRecentes().length);
+    $('btnClientes').classList.toggle('hidden', gerenciando);
+    setStep(enviado ? 3 : (conferindo ? 2 : 1));
+
+    var pendentes=fila.length + filaCompressao.length + (comprimindo?1:0);
+    var txtFila = pendentes ? (pendentes===1 ? 'Mais 1 foto na fila.' : 'Mais '+pendentes+' fotos na fila.') : '';
+    $('filaInfo').innerHTML = (comprimindo ? '<span class="spin"></span>Preparando foto… ' : '') + (conferindo ? '' : '');
+    $('filaInfo2').textContent = txtFila;
+    $('btnProxima').textContent = pendentes ? 'Conferir próxima conta ('+pendentes+' na fila)' : (lote ? 'Concluir lote' : 'Lançar outra conta');
+    if(!enviando) $('btnEnviar').innerHTML = textoBotaoEnviar();
+
+    if(conferindo){
+      var e=$('estadoLeitura'), form=$('formConta');
+      var bloquear = atual.leitura==='lendo' || atual.leitura==='empresa';
+      form.querySelectorAll('input,select,button').forEach(function(x){ x.disabled=bloquear; });
+      $('btnEnviar').disabled = bloquear || enviando;
+      var manual=!!atual.manual;
+      $('topoFoto').classList.toggle('hidden', manual);
+      $('topoManual').classList.toggle('hidden', !manual);
+      $('blocoFotoManual').classList.toggle('hidden', !manual);
+      $('btnDescartar').textContent = manual ? 'Cancelar preenchimento' : 'Descartar esta foto';
+      if(manual){
+        var tem=!!atual.dataUrl;
+        $('manualFotoVazia').classList.toggle('hidden', tem);
+        $('manualFotoOk').classList.toggle('hidden', !tem);
+        if(tem) $('manualThumb').src=atual.thumb;
+        $('manualFotoInfo').innerHTML = atual.preparandoFoto ? '<span class="spin"></span>Preparando foto…' : 'Anexe o comprovante que tiver do pedido (anotação assinada, print, etc.).';
+      }
+      if(atual.leitura==='lendo') e.innerHTML='<div class="t"><span class="spin"></span>Lendo a conta…</div><div class="s">Leva alguns segundos.</div>';
+      else if(atual.leitura==='empresa') e.innerHTML='<div class="t">Selecione a empresa acima</div><div class="s">A leitura começa em seguida.</div>';
+      else if(atual.leitura==='erro'){
+        e.innerHTML=''; var t=document.createElement('div'); t.className='t'; t.style.color='var(--neg)';
+        t.textContent = atual.tempoEsgotado ? 'Leitura demorou demais' : 'Leitura automática falhou';
+        var s=document.createElement('div'); s.className='s'; s.textContent=atual.erro+' Preencha à mão ou tente de novo.';
+        var rb=document.createElement('button'); rb.type='button'; rb.className='btn btn-add btn-sm'; rb.style.marginTop='8px';
+        rb.textContent='Tentar ler de novo'; rb.onclick=lerDeNovo;
+        e.appendChild(t); e.appendChild(s); e.appendChild(rb);
+      }
+      else e.innerHTML='<div class="t">Leitura concluída — confira</div><div class="s">'+(atual.dados && atual.dados.segundos ? 'Lida em '+String(atual.dados.segundos).replace('.',',')+' s. ' : '')+'Toque na foto para ampliar e comparar.</div>';
+    }
+  }
+</script>
+</body>
+</html>
